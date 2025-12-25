@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ Tạo Dàn Đề Miễn Phí</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f4f7f6; }
+    </style>
+</head>
+<body class="p-5 md:p-10">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+        <h1 class="text-2xl font-bold text-center text-blue-600 mb-6 uppercase">Công cụ Tạo Dàn Đề Online</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-medium text-gray-700">Nhập các con số (Cách nhau bởi dấu phẩy hoặc khoảng cách):</label>
+                    <input id="inputNumbers" type="text" placeholder="Ví dụ: 0,1,2,3" class="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="taoDanGhep()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition">Ghép Dàn (2D)</button>
+                    <button onclick="taoDanCham()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded transition">Tạo Dàn Chạm</button>
+                    <button onclick="clearAll()" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded transition">Xóa Hết</button>
+                </div>
+                
+                <p class="text-sm text-gray-500 italic">* Ghép dàn: Tổ hợp tất cả các số đã nhập.<br>* Dàn chạm: Lấy tất cả các số có chứa số đã nhập.</p>
+            </div>
+
+            <div class="space-y-4">
+                <label class="block font-medium text-gray-700">Kết quả dàn đề (<span id="count">0</span> số):</label>
+                <textarea id="outputResult" readonly class="w-full h-40 p-3 bg-gray-50 border border-gray-200 rounded font-mono text-lg" placeholder="Kết quả sẽ hiển thị ở đây..."></textarea>
+                <button onclick="copyResult()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 rounded">SAO CHÉP DÀN SỐ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getNumbers() {
+            const input = document.getElementById('inputNumbers').value;
+            return input.replace(/[^0-9]/g, '').split('').map(Number);
+        }
+
+        function display(arr) {
+            const uniqueArr = [...new Set(arr)].sort();
+            document.getElementById('outputResult').value = uniqueArr.join(', ');
+            document.getElementById('count').innerText = uniqueArr.length;
+        }
+
+        // Hàm ghép dàn từ các số đã nhập (ví dụ nhập 0,1 -> 00, 01, 10, 11)
+        function taoDanGhep() {
+            const nums = getNumbers();
+            if (nums.length === 0) return alert("Vui lòng nhập số!");
+            let result = [];
+            for (let i of nums) {
+                for (let j of nums) {
+                    result.push(`${i}${j}`);
+                }
+            }
+            display(result);
+        }
+
+        // Hàm tạo dàn chạm (ví dụ chạm 1 -> 01, 10, 11, 12, 21...)
+        function taoDanCham() {
+            const nums = getNumbers();
+            if (nums.length === 0) return alert("Vui lòng nhập số chạm!");
+            let result = [];
+            for (let i = 0; i <= 99; i++) {
+                let s = i.toString().padStart(2, '0');
+                for (let n of nums) {
+                    if (s.includes(n.toString())) {
+                        result.push(s);
+                        break;
+                    }
+                }
+            }
+            display(result);
+        }
+
+        function copyResult() {
+            const copyText = document.getElementById("outputResult");
+            if (!copyText.value) return;
+            copyText.select();
+            document.execCommand("copy");
+            alert("Đã sao chép dàn số!");
+        }
+
+        function clearAll() {
+            document.getElementById('inputNumbers').value = '';
+            document.getElementById('outputResult').value = '';
+            document.getElementById('count').innerText = '0';
+        }
+    </script>
+</body>
+</html>
